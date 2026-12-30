@@ -5322,3 +5322,215 @@ html.has-js [data-reveal].is-visible {
     animation: none;
   }
 }
+
+/* Homepage intro */
+.site-header.intro-header {
+  color: #102644;
+  background: linear-gradient(#ffffffed, #ffffffb0);
+  border-color: #18395a15;
+}
+.intro-header .brand { mix-blend-mode: multiply }
+.intro-header .nav-cta { border-radius: 40px; background: var(--blue); color: white }
+.intro-header .menu-toggle { border-color: #162d4836; color: #102644 }
+.intro-header .menu-toggle span, .intro-header .site-nav > a:not(.nav-cta)::after { background: currentColor }
+.elmo-intro {
+  --hero-progress: 0;
+  height: 280svh;
+  color: #102845;
+}
+.intro-frame {
+  --p: var(--hero-progress);
+  --approach: clamp(0, var(--p) * 3, 1);
+  --arrival: clamp(0, (var(--p) - .65) * 4, 1);
+  --travel: clamp(0, (var(--p) - .18) * 1.8, 1);
+  --size: min(44svh, 65vw);
+  --y: calc(130% - 91% * var(--travel) + 12% * var(--arrival));
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #d9edff;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+.intro-scene { pointer-events: none; isolation: isolate }
+.intro-scene, .intro-city, .intro-mist, .intro-tower, .intro-drops {
+  position: absolute;
+  inset: 0;
+}
+.intro-tower {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 62% 45%;
+  transform: scale(calc(1 + 2.6 * var(--approach))) translateY(calc(6% * var(--approach)));
+  opacity: clamp(0, 3 - var(--approach) * 3, 1);
+}
+.intro-wall {
+  position: absolute;
+  inset: -70% 0 0;
+  background:
+    linear-gradient(90deg, #17385766 1px, #ffffff99 2px, transparent 4px) center / max(32vw, 32svh) 100%,
+    linear-gradient(#133d6670 1px, #fff9 2px, transparent 5px) center / 100% 48svh,
+    linear-gradient(#bddfff82, #e6f5ff9c), url('/images/elmo-blue-facade.webp') center 74% / cover;
+  transform: translateY(calc(var(--p) * 68svh));
+}
+.intro-clean .intro-frame {
+  --travel: clamp(0, var(--p) * 1.48, 1);
+  --size: min(43svh, 66vw);
+  --y: calc(119% - 92% * var(--travel) + 24% * var(--arrival));
+  --edge: calc(var(--y) + var(--size) * .32 - var(--arrival) * 100%);
+  --strip: calc(var(--size) * .19 + var(--arrival) * 55%);
+}
+.intro-city {
+  background: linear-gradient(#e2f4ff70, #98caff22), url('/images/intro-skyline.webp') center / cover;
+}
+.intro-mist {
+  clip-path: polygon(0 0,100% 0,100% 100%,calc(50% + var(--strip)) 100%,calc(50% + var(--strip)) var(--edge),calc(50% - var(--strip)) var(--edge),calc(50% - var(--strip)) 100%,0 100%);
+  background: #e4f5ff;
+}
+.intro-mist .intro-city { filter: blur(9px); opacity: .59; inset: -12px }
+.intro-drops {
+  background:
+    radial-gradient(ellipse 3px 5px at 24% 28%, #fff9, #345c7b50 63%, #fff9 85%, transparent) 0 0 / 193px 217px,
+    radial-gradient(circle 2px at 77% 63%, #fff, #3f607964 70%, transparent) 0 0 / 71px 87px,
+    radial-gradient(ellipse 5px 7px at 54% 81%, transparent 40%, #55728855 70%, #fffd 84%, transparent) 0 0 / 311px 263px;
+  transform: translateY(calc(var(--p) * 18px));
+}
+.intro-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 51%, #edf8ffeb 79%);
+  opacity: var(--arrival);
+}
+.intro-frame h1 { margin: 0 }
+.intro-opening, .intro-name, .intro-caption, .intro-action, .intro-machine {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.intro-opening, .intro-name {
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: -.075em;
+  line-height: 1;
+}
+.intro-opening {
+  top: calc(46% - 25% * var(--approach));
+  font-size: min(18vw, 28svh);
+  opacity: clamp(0, 1 - var(--p) * 4, 1);
+  color: white;
+  text-shadow: 0 4px 40px #10284552;
+}
+.intro-clean .intro-opening { color: #102845; font-size: min(13vw, 23svh); text-shadow: none }
+.intro-name {
+  top: calc(45% - 19% * var(--arrival));
+  font-size: min(32vw, 27svh);
+  opacity: clamp(0, (var(--p) - .49) * 5, 1);
+  color: white;
+  text-shadow: 0 3px 30px #10284526;
+}
+.intro-clean .intro-name { opacity: var(--arrival) }
+.intro-machine {
+  top: var(--y);
+  height: var(--size);
+  transform: translate(-50%, -50%);
+}
+.intro-caption {
+  top: 77%;
+  width: 90%;
+  text-wrap: balance;
+  margin: 0;
+  font-size: clamp(17px, 1.65vw, 26px);
+  letter-spacing: -.03em;
+  opacity: clamp(0, (var(--p) - .78) * 6, 1);
+}
+.intro-action, .intro-skip, .intro-controls {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.intro-action {
+  top: 87%;
+  gap: 22px;
+  border-radius: 40px;
+  background: var(--blue);
+  padding: 15px 23px;
+  color: white;
+}
+.intro-action {
+  opacity: var(--arrival);
+  visibility: hidden;
+}
+.elmo-intro[data-arrived] .intro-action { visibility: visible }
+.intro-cue {
+  position: absolute;
+  top: 82%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102845cc;
+  color: white;
+  padding: 12px 20px;
+  font-size: 14px;
+  border-radius: 30px;
+  opacity: clamp(0, 1 - var(--p) * 6, 1);
+}
+.intro-clean .intro-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(112deg, transparent 34%, #fff3 48%, transparent 62%);
+  background-size: 180% 100%;
+  background-position: var(--light, 50%) center;
+  transition: background-position .5s ease-out;
+}
+.intro-action:hover, .intro-header .nav-cta:hover { background: #102644 }
+.intro-controls, .intro-skip {
+  bottom: 4%;
+  border-radius: 32px;
+  background: #fffffff0;
+  font-size: 13px;
+}
+.intro-controls { right: 4%; padding: 4px }
+.intro-controls button {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 16px;
+}
+.intro-controls button[aria-pressed=true] { background: #102644; color: white }
+.intro-skip { left: 4%; gap: 8px; padding: 0 16px; min-height: 46px }
+.intro-skip svg { transform: rotate(90deg) }
+.intro-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--blue);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+@media (max-width: 760px) { .intro-header .site-nav { color: white } }
+@media (max-width: 900px) {
+
+  .intro-controls, .intro-skip { bottom: 2%; font-size: 12px }
+  .intro-skip { padding: 0 13px }
+  .intro-skip span { position: absolute; clip-path: inset(50%) }
+  .intro-controls button { padding: 12px }
+  .intro-action { top: 83%; padding: 12px 18px }
+  .intro-caption { top: 73% }
+  .intro-opening { font-size: 23vw }
+  .intro-clean .intro-opening { font-size: 14vw }
+  .intro-frame, .intro-clean .intro-frame { --size: min(38svh, 74vw) }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 610px) {
+  .elmo-intro { height: auto }
+  .intro-action { visibility: visible }
+  .intro-frame { --p: 1; position: relative; min-height: 620px }
+  .intro-progress { display: none }
+}

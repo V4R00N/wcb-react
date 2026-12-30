@@ -3,29 +3,7 @@ import { ArrowIcon, SiteFooter, SiteHeader } from "./SiteChrome.jsx";
 
 const email = "hello@wcbrobotics.com";
 
-const heroStories = [
-  {
-    eyebrow: "ELMO / At work",
-    title: "Meet ELMO.",
-    accent: "Built to climb.",
-    description:
-      "Autonomous facade cleaning, with your team guiding the work from the ground.",
-  },
-  {
-    eyebrow: "Movement / On the glass",
-    title: "A new view",
-    accent: "of facade care.",
-    description:
-      "ELMO moves across the facade, bringing robotic assistance to a job done at height.",
-  },
-  {
-    eyebrow: "Operation / From the ground",
-    title: "The work",
-    accent: "stays grounded.",
-    description:
-      "One operator guides ELMO below, while the robot takes on the climb above.",
-  },
-];
+const journeys = ["Vertical Journey", "Clean Reveal"];
 
 const groundStories = [
   {
@@ -108,7 +86,7 @@ function App() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [heroStage, setHeroStage] = useState(0);
+  const [clean, setClean] = useState(false);
   const [groundStory, setGroundStory] = useState(0);
   const [activeFeature, setActiveFeature] = useState(0);
 
@@ -148,39 +126,42 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const hero = document.querySelector(".hero");
+    const hero = document.querySelector(".elmo-intro");
     if (!hero) return undefined;
 
+    const header = document.querySelector(".site-header");
+    const observer = new IntersectionObserver(([entry]) => {
+      header.classList.toggle("intro-header", entry.isIntersecting);
+    }, { rootMargin: "-70px 0px 0px" });
+    observer.observe(hero);
     if (motionReduced) {
       hero.style.setProperty("--hero-progress", "0");
-      setHeroStage(0);
-      return undefined;
+
+      return () => observer.disconnect();
     }
 
     let frame = 0;
     const updateProgress = () => {
       frame = 0;
-      const scrollable = Math.max(
-        hero.offsetHeight - window.innerHeight,
-        window.innerHeight * 0.6,
-      );
-      const progress = Math.max(
+      const scrollable = hero.offsetHeight - hero.firstElementChild.offsetHeight;
+      const progress = scrollable <= 0 ? 0 : Math.max(
         0,
         Math.min((window.scrollY - hero.offsetTop) / scrollable, 1),
       );
       hero.style.setProperty("--hero-progress", progress.toFixed(3));
-      setHeroStage(
-        Math.min(heroStories.length - 1, Math.floor(progress * heroStories.length)),
-      );
+      hero.toggleAttribute("data-arrived", progress >= .8);
     };
     const requestProgressUpdate = () => {
       if (frame === 0) frame = window.requestAnimationFrame(updateProgress);
     };
 
     window.addEventListener("scroll", requestProgressUpdate, { passive: true });
+    window.addEventListener("resize", requestProgressUpdate);
     requestProgressUpdate();
 
     return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", requestProgressUpdate);
       window.removeEventListener("scroll", requestProgressUpdate);
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
@@ -217,82 +198,44 @@ function App() {
     <>
       <SiteHeader />
       <main id="main">
-        <section className="hero hero--facade-film" id="top" aria-labelledby="hero-title">
-          <div className={`hero__inner hero__inner--stage-${heroStage}`}>
-            <div className="hero__scene hero__scene--facade-film" aria-hidden="true">
-              <img
-                className="hero__scene-image hero__scene-image--architecture"
-                src="/images/elmo-blue-facade.webp"
-                alt=""
-                loading="lazy"
-              />
-              <img
-                className="hero__scene-image hero__scene-image--elmo"
-                src="/images/elmo-cleaning-sequence.webp"
-                alt=""
-                fetchPriority="high"
-              />
-              <img
-                className="hero__scene-image hero__scene-image--wide"
-                src="/images/elmo-on-glass.jpg"
-                alt=""
-                loading="lazy"
-              />
-              <div className="hero__scene-reflection" />
-              <div className="hero__scene-glass hero__scene-glass--film" />
+        <section className={`elmo-intro ${clean ? "intro-clean" : "intro-climb"}`} id="top" aria-labelledby="hero-title">
+          <div className="intro-frame" onPointerMove={clean && !motionReduced ? (event) => {
+            if (event.pointerType === "mouse") {
+              event.currentTarget.style.setProperty("--light", `${100 * event.clientX / window.innerWidth}%`);
+            }
+          } : undefined}>
+            <div className="intro-scene" aria-hidden="true">
+              {clean ? (
+                <>
+                  <div className="intro-city" />
+                  <div className="intro-mist">
+                    <div className="intro-city" />
+                    <div className="intro-drops" />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="intro-wall" />
+                  <img className="intro-tower" src="/images/elmo-field.webp" alt="" fetchPriority="high" />
+                </>
+              )}
             </div>
-            <div className="hero__scrim" aria-hidden="true" />
-
-            <div className="hero__copy page-shell" key={heroStage}>
-              <p className="eyebrow hero__eyebrow">
-                <span className="eyebrow__dot" />
-                {heroStories[heroStage].eyebrow}
-              </p>
-              <h1 id="hero-title">
-                {heroStories[heroStage].title}
-                <br />
-                <span>{heroStories[heroStage].accent}</span>
-              </h1>
-              <p className="hero__description">
-                {heroStories[heroStage].description}
-              </p>
-              <div className="hero__actions">
-                <a className="button button--primary" href="#demo">
-                  Book a live demo <ArrowIcon />
-                </a>
-                <a
-                  className="text-link text-link--light"
-                  href="#elmo"
-                >
-                  Discover ELMO <ArrowIcon />
-                </a>
-              </div>
-            </div>
-
-            <div className="hero__readout" aria-hidden="true">
-              <span className="hero__readout-label">ELMO / Facade in motion</span>
-              <span className="hero__readout-stage">0{heroStage + 1}</span>
-              <span className="hero__readout-rule" />
-              <span className="hero__readout-caption">Autonomous facade care</span>
-            </div>
-
-            <div className="hero__timeline" aria-label={`Story ${heroStage + 1} of ${heroStories.length}`}>
-              {heroStories.map((story, index) => (
-                <span
-                  aria-current={heroStage === index ? "step" : undefined}
-                  className={`hero__timeline-step${heroStage === index ? " is-active" : ""}`}
-                  key={story.eyebrow}
-                >
-                  <span className="hero__timeline-dot" />
-                  <span>{story.eyebrow}</span>
-                </span>
+            <h1 id="hero-title">
+              <span className="intro-opening">{clean ? "A clearer view." : "Look up."}</span>
+              <span className="intro-name">ELMO</span>
+            </h1>
+            <img className="intro-machine" src="/images/elmo-product.webp" alt="" fetchPriority="high" />
+            <p className="intro-caption">{clean ? "Autonomous window cleaning, guided from the ground." : "A new standard in facade cleaning."}</p>
+            <span className="intro-cue" aria-hidden="true">Scroll to {clean ? "clean" : "climb"} ↓</span>
+            <a className="intro-action" href="/contact/#contact-form">Book a demo <ArrowIcon diagonal /></a>
+            <div className="intro-controls" role="group" aria-label="Choose intro">
+              {journeys.map((label, i) => (
+                <button key={label} type="button" aria-pressed={clean === Boolean(i)}
+                  onClick={() => setClean(Boolean(i))}>{label}</button>
               ))}
             </div>
-
-            <a className="hero__scroll" href="#elmo">
-              <span className="hero__scroll-line" />
-              Scroll to explore
-            </a>
+            <a href="#elmo" className="intro-skip"><ArrowIcon /> <span>Discover ELMO</span></a>
+            <div className="intro-progress" aria-hidden="true" />
           </div>
         </section>
 
