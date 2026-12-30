@@ -1,66 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowIcon, SiteFooter, SiteHeader } from "./SiteChrome.jsx";
 
 const email = "hello@wcbrobotics.com";
 
 const heroStories = [
   {
-    eyebrow: "Introducing ELMO",
+    eyebrow: "ELMO / At work",
+    title: "Meet ELMO.",
+    accent: "Built to climb.",
+    description:
+      "Autonomous facade cleaning, with your team guiding the work from the ground.",
+  },
+  {
+    eyebrow: "Movement / On the glass",
     title: "A new view",
-    accent: "on facade care.",
+    accent: "of facade care.",
     description:
-      "Meet the autonomous facade-cleaning robot bringing a considered new approach to high-rise glass.",
+      "ELMO moves across the facade, bringing robotic assistance to a job done at height.",
   },
   {
-    eyebrow: "Patented non-contact suction",
-    title: "Close to the glass.",
-    accent: "Free to move.",
+    eyebrow: "Operation / From the ground",
+    title: "The work",
+    accent: "stays grounded.",
     description:
-      "A purpose-built system helps ELMO travel across the facade while its wheels stay in contact with the surface.",
-  },
-  {
-    eyebrow: "People on the ground",
-    title: "The climb",
-    accent: "is changing.",
-    description:
-      "ELMO works on the glass as your team guides the clean remotely from below.",
-  },
-];
-
-const cinematicStories = [
-  {
-    eyebrow: "Engineering above everything",
-    title: "The future",
-    accent: "is climbing.",
-    description: "Autonomous facade cleaning. Reimagined.",
-  },
-  {
-    eyebrow: "Introducing ELMO",
-    title: "Meet",
-    accent: "ELMO.",
-    description:
-      "A purpose-built autonomous robot for the demanding work of high-rise glass.",
-  },
-  {
-    eyebrow: "Built to climb",
-    title: "Made for",
-    accent: "the facade.",
-    description:
-      "ELMO moves across glass while an operator guides the clean from the ground.",
-  },
-  {
-    eyebrow: "Performance, by design",
-    title: "More glass.",
-    accent: "One operator.",
-    description:
-      "A lighter deployment, designed to help cleaning teams make every shift count.",
-  },
-  {
-    eyebrow: "A new standard for facade care",
-    title: "The next generation",
-    accent: "starts here.",
-    description:
-      "See how autonomous facade cleaning can work for your building and your team.",
+      "One operator guides ELMO below, while the robot takes on the climb above.",
   },
 ];
 
@@ -139,112 +102,13 @@ const technicalFeatures = [
   },
 ];
 
-function ParticleField({ motionReduced }) {
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context) return undefined;
-
-    let width = 0;
-    let height = 0;
-    let animationFrame = 0;
-    let pointer = { x: -1000, y: -1000 };
-    let particles = [];
-
-    const resize = () => {
-      const bounds = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = bounds.width;
-      height = bounds.height;
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-      const count = Math.min(56, Math.max(24, Math.round(width / 21)));
-      particles = Array.from({ length: count }, (_, index) => ({
-        x: ((index * 83.17) % 100) / 100 * width,
-        y: ((index * 47.63) % 100) / 100 * height,
-        radius: 0.7 + (index % 4) * 0.35,
-        phase: index * 1.7,
-        speed: 0.12 + (index % 5) * 0.025,
-      }));
-    };
-
-    const draw = (time = 0) => {
-      context.clearRect(0, 0, width, height);
-      particles.forEach((particle, index) => {
-        const drift = motionReduced ? 0 : Math.sin(time * particle.speed / 1000 + particle.phase);
-        const x = particle.x + drift * 12;
-        const y = particle.y + Math.cos(time * particle.speed / 1300 + particle.phase) * 8;
-        const dx = x - pointer.x;
-        const dy = y - pointer.y;
-        const distanceFromPointer = Math.hypot(dx, dy);
-        const opacity = distanceFromPointer < 150 ? 0.8 : 0.28 + (index % 4) * 0.1;
-
-        context.beginPath();
-        context.arc(x, y, particle.radius, 0, Math.PI * 2);
-        context.fillStyle = `rgba(194, 208, 255, ${opacity})`;
-        context.fill();
-
-        particles.slice(index + 1).forEach((nextParticle) => {
-          const lineX = nextParticle.x - x;
-          const lineY = nextParticle.y - y;
-          const distance = Math.hypot(lineX, lineY);
-          if (distance < 108) {
-            context.beginPath();
-            context.moveTo(x, y);
-            context.lineTo(nextParticle.x, nextParticle.y);
-            context.strokeStyle = `rgba(156, 177, 218, ${(1 - distance / 108) * 0.12})`;
-            context.lineWidth = 0.6;
-            context.stroke();
-          }
-        });
-      });
-
-      if (!motionReduced) animationFrame = window.requestAnimationFrame(draw);
-    };
-
-    const trackPointer = (event) => {
-      const bounds = canvas.getBoundingClientRect();
-      pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-    };
-    const handleResize = () => {
-      resize();
-      if (motionReduced) draw();
-    };
-    const clearPointer = () => {
-      pointer = { x: -1000, y: -1000 };
-    };
-
-    resize();
-    draw();
-    window.addEventListener("resize", handleResize, { passive: true });
-    canvas.parentElement?.addEventListener("pointermove", trackPointer, { passive: true });
-    canvas.parentElement?.addEventListener("pointerleave", clearPointer, { passive: true });
-
-    return () => {
-      window.cancelAnimationFrame(animationFrame);
-      window.removeEventListener("resize", handleResize);
-      canvas.parentElement?.removeEventListener("pointermove", trackPointer);
-      canvas.parentElement?.removeEventListener("pointerleave", clearPointer);
-    };
-  }, [motionReduced]);
-
-  return <canvas aria-hidden="true" className="hero__particles" ref={canvasRef} />;
-}
-
 function App() {
-  const saveData =
-    typeof navigator !== "undefined" && navigator.connection?.saveData === true;
   const [motionReduced, setMotionReduced] = useState(
     () =>
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [heroStage, setHeroStage] = useState(0);
-  const [heroOption, setHeroOption] = useState("facade");
   const [groundStory, setGroundStory] = useState(0);
   const [activeFeature, setActiveFeature] = useState(0);
 
@@ -286,7 +150,6 @@ function App() {
   useEffect(() => {
     const hero = document.querySelector(".hero");
     if (!hero) return undefined;
-    const stories = heroOption === "cinematic" ? cinematicStories : heroStories;
 
     if (motionReduced) {
       hero.style.setProperty("--hero-progress", "0");
@@ -306,7 +169,9 @@ function App() {
         Math.min((window.scrollY - hero.offsetTop) / scrollable, 1),
       );
       hero.style.setProperty("--hero-progress", progress.toFixed(3));
-      setHeroStage(Math.min(stories.length - 1, Math.floor(progress * stories.length)));
+      setHeroStage(
+        Math.min(heroStories.length - 1, Math.floor(progress * heroStories.length)),
+      );
     };
     const requestProgressUpdate = () => {
       if (frame === 0) frame = window.requestAnimationFrame(updateProgress);
@@ -319,7 +184,7 @@ function App() {
       window.removeEventListener("scroll", requestProgressUpdate);
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
-  }, [heroOption, motionReduced, saveData]);
+  }, [motionReduced]);
 
   useEffect(() => {
     const updateStoryAtViewportCenter = () => {
@@ -347,147 +212,72 @@ function App() {
 
   const activeGroundStory = groundStories[groundStory];
   const activeTechnicalFeature = technicalFeatures[activeFeature];
-  const activeHeroStories =
-    heroOption === "cinematic" ? cinematicStories : heroStories;
 
   return (
     <>
       <SiteHeader />
       <main id="main">
-        <section
-          className={`hero${heroOption === "cinematic" ? " hero--launch-story" : ""}`}
-          id="top"
-          aria-labelledby="hero-title"
-        >
+        <section className="hero hero--facade-film" id="top" aria-labelledby="hero-title">
           <div className={`hero__inner hero__inner--stage-${heroStage}`}>
-            <div className="hero__scene" aria-hidden="true">
+            <div className="hero__scene hero__scene--facade-film" aria-hidden="true">
               <img
-                className="hero__scene-facade"
+                className="hero__scene-image hero__scene-image--architecture"
                 src="/images/elmo-blue-facade.webp"
                 alt=""
-                fetchPriority="high"
+                loading="lazy"
               />
               <img
-                className="hero__scene-shot hero__scene-shot--field"
+                className="hero__scene-image hero__scene-image--elmo"
                 src="/images/elmo-cleaning-sequence.webp"
                 alt=""
-                loading="lazy"
-              />
-              <img
-                className="hero__scene-robot hero__scene-robot--profile"
-                src="/images/elmo-render-detail.webp"
-                alt=""
                 fetchPriority="high"
               />
               <img
-                className="hero__scene-robot hero__scene-robot--angled"
-                src="/images/elmo-robot-3d.webp"
+                className="hero__scene-image hero__scene-image--wide"
+                src="/images/elmo-on-glass.jpg"
                 alt=""
                 loading="lazy"
               />
-              <img
-                className="hero__scene-wide"
-                src="/images/elmo-field.webp"
-                alt=""
-                loading="lazy"
-              />
-              <div className="hero__scene-glass" />
+              <div className="hero__scene-reflection" />
+              <div className="hero__scene-glass hero__scene-glass--film" />
             </div>
             <div className="hero__scrim" aria-hidden="true" />
-            {!motionReduced && !saveData && <ParticleField motionReduced={motionReduced} />}
-            <div className="hero__grid" aria-hidden="true" />
 
-            <div className="hero__mode" role="group" aria-label="Choose hero experience">
-              <span className="hero__mode-label">Hero experience</span>
-              <button
-                aria-pressed={heroOption === "facade"}
-                className="hero__mode-option"
-                onClick={() => {
-                  setHeroOption("facade");
-                  setHeroStage(0);
-                }}
-                type="button"
-              >
-                Facade story
-              </button>
-              <button
-                aria-pressed={heroOption === "cinematic"}
-                className="hero__mode-option"
-                onClick={() => {
-                  setHeroOption("cinematic");
-                  setHeroStage(0);
-                }}
-                type="button"
-              >
-                Cinematic launch
-              </button>
-            </div>
-
-            <div
-              className={`hero__copy page-shell${heroOption === "cinematic" ? " hero__copy--launch" : ""}`}
-              key={`${heroOption}-${heroStage}`}
-            >
+            <div className="hero__copy page-shell" key={heroStage}>
               <p className="eyebrow hero__eyebrow">
                 <span className="eyebrow__dot" />
-                {activeHeroStories[heroStage].eyebrow}
+                {heroStories[heroStage].eyebrow}
               </p>
               <h1 id="hero-title">
-                {activeHeroStories[heroStage].title}
+                {heroStories[heroStage].title}
                 <br />
-                <span>{activeHeroStories[heroStage].accent}</span>
+                <span>{heroStories[heroStage].accent}</span>
               </h1>
               <p className="hero__description">
-                {activeHeroStories[heroStage].description}
+                {heroStories[heroStage].description}
               </p>
               <div className="hero__actions">
                 <a className="button button--primary" href="#demo">
-                  {heroOption === "cinematic" && heroStage === cinematicStories.length - 1
-                    ? "Book a live demo"
-                    : "Book a demo"}{" "}
-                  <ArrowIcon />
+                  Book a live demo <ArrowIcon />
                 </a>
                 <a
                   className="text-link text-link--light"
                   href="#elmo"
                 >
-                  {heroStage === activeHeroStories.length - 1
-                    ? "Explore ELMO"
-                    : "Discover ELMO"}{" "}
-                  <ArrowIcon />
+                  Discover ELMO <ArrowIcon />
                 </a>
               </div>
             </div>
 
-            {heroOption === "cinematic" && heroStage === 3 && (
-              <dl className="hero__specs" aria-label="ELMO performance specifications">
-                <div>
-                  <dt>Robot weight</dt>
-                  <dd>16 <span>kg</span></dd>
-                </div>
-                <div>
-                  <dt>Cleaning capacity</dt>
-                  <dd>4,000 <span>sq. ft. / hour</span></dd>
-                </div>
-                <div>
-                  <dt>Operation</dt>
-                  <dd>One <span>operator</span></dd>
-                </div>
-              </dl>
-            )}
-
             <div className="hero__readout" aria-hidden="true">
-              <span className="hero__readout-label">
-                {heroOption === "cinematic" ? "WCB / ELMO launch" : "ELMO / A facade story"}
-              </span>
+              <span className="hero__readout-label">ELMO / Facade in motion</span>
               <span className="hero__readout-stage">0{heroStage + 1}</span>
               <span className="hero__readout-rule" />
-              <span className="hero__readout-caption">
-                {heroOption === "cinematic" ? "Engineering above everything" : "Autonomous facade care"}
-              </span>
+              <span className="hero__readout-caption">Autonomous facade care</span>
             </div>
 
-            <div className="hero__timeline" aria-label={`Story ${heroStage + 1} of ${activeHeroStories.length}`}>
-              {activeHeroStories.map((story, index) => (
+            <div className="hero__timeline" aria-label={`Story ${heroStage + 1} of ${heroStories.length}`}>
+              {heroStories.map((story, index) => (
                 <span
                   aria-current={heroStage === index ? "step" : undefined}
                   className={`hero__timeline-step${heroStage === index ? " is-active" : ""}`}
