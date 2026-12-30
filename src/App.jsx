@@ -1,35 +1,29 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowIcon, SiteFooter, SiteHeader } from "./SiteChrome.jsx";
 
 const email = "hello@wcbrobotics.com";
 
 const heroStories = [
   {
-    eyebrow: "A new way up",
-    title: "Meet ELMO.",
-    accent: "A smarter climb starts here.",
-    description:
-      "An autonomous facade-cleaning robot built to bring high-rise glass care down to earth.",
-  },
-  {
-    eyebrow: "People, on the ground",
-    title: "Let the robot",
-    accent: "take the climb.",
-    description:
-      "ELMO works on the glass while your team guides the operation from a safer place below.",
-  },
-  {
-    eyebrow: "Made for the working day",
-    title: "Make every",
-    accent: "hour count.",
-    description:
-      "A purpose-built system designed to help teams cover more of the facade in a shift.",
-  },
-  {
-    eyebrow: "The next generation of glass care",
+    eyebrow: "Introducing ELMO",
     title: "A new view",
-    accent: "on what’s possible.",
+    accent: "on facade care.",
     description:
-      "See what ELMO could make possible for your building. Start with a conversation.",
+      "Meet the autonomous facade-cleaning robot bringing a considered new approach to high-rise glass.",
+  },
+  {
+    eyebrow: "Patented non-contact suction",
+    title: "Close to the glass.",
+    accent: "Free to move.",
+    description:
+      "A purpose-built system helps ELMO travel across the facade while its wheels stay in contact with the surface.",
+  },
+  {
+    eyebrow: "People on the ground",
+    title: "The climb",
+    accent: "is changing.",
+    description:
+      "ELMO works on the glass as your team guides the clean remotely from below.",
   },
 ];
 
@@ -204,21 +198,7 @@ function ParticleField({ motionReduced }) {
   return <canvas aria-hidden="true" className="hero__particles" ref={canvasRef} />;
 }
 
-function ArrowIcon({ diagonal = false }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={diagonal ? "arrow-icon arrow-icon--diagonal" : "arrow-icon"}
-      viewBox="0 0 20 20"
-      fill="none"
-    >
-      <path d="M3.5 10h12M10.5 4.5 16 10l-5.5 5.5" />
-    </svg>
-  );
-}
-
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const saveData =
     typeof navigator !== "undefined" && navigator.connection?.saveData === true;
   const [motionReduced, setMotionReduced] = useState(
@@ -269,17 +249,13 @@ function App() {
     const hero = document.querySelector(".hero");
     if (!hero) return undefined;
 
-    const video = hero.querySelector(".hero__film");
     if (motionReduced) {
       hero.style.setProperty("--hero-progress", "0");
       setHeroStage(0);
-      if (video) video.pause();
       return undefined;
     }
-    if (saveData && video) video.pause();
 
     let frame = 0;
-    let lastVideoSeek = 0;
     const updateProgress = () => {
       frame = 0;
       const scrollable = Math.max(
@@ -292,29 +268,16 @@ function App() {
       );
       hero.style.setProperty("--hero-progress", progress.toFixed(3));
       setHeroStage(Math.min(heroStories.length - 1, Math.floor(progress * heroStories.length)));
-      if (!saveData && video?.readyState >= HTMLMediaElement.HAVE_METADATA) {
-        const targetTime = progress * video.duration;
-        if (
-          !video.seeking &&
-          Math.abs(video.currentTime - targetTime) > 0.35 &&
-          performance.now() - lastVideoSeek > 100
-        ) {
-          video.currentTime = targetTime;
-          lastVideoSeek = performance.now();
-        }
-      }
     };
     const requestProgressUpdate = () => {
       if (frame === 0) frame = window.requestAnimationFrame(updateProgress);
     };
 
     window.addEventListener("scroll", requestProgressUpdate, { passive: true });
-    video?.addEventListener("seeked", requestProgressUpdate);
     requestProgressUpdate();
 
     return () => {
       window.removeEventListener("scroll", requestProgressUpdate);
-      video?.removeEventListener("seeked", requestProgressUpdate);
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
   }, [motionReduced, saveData]);
@@ -343,70 +306,42 @@ function App() {
     };
   }, []);
 
-  const closeMenu = () => setMenuOpen(false);
   const activeGroundStory = groundStories[groundStory];
   const activeTechnicalFeature = technicalFeatures[activeFeature];
 
   return (
     <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-
-      <header className="site-header">
-        <a className="brand" href="#top" aria-label="WCB Robotics home">
-          <img
-            src="/brand/wcb-logo.png"
-            alt="WCB Robotics"
-            className="brand__logo"
-            width="112"
-            height="46"
-          />
-        </a>
-
-        <button
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          className={`menu-toggle${menuOpen ? " is-open" : ""}`}
-          onClick={() => setMenuOpen((open) => !open)}
-          type="button"
-        >
-          <span />
-          <span />
-        </button>
-
-        <nav
-          aria-label="Main navigation"
-          className={`site-nav${menuOpen ? " site-nav--open" : ""}`}
-          id="primary-navigation"
-        >
-          <a href="#elmo" onClick={closeMenu}>The ELMO</a>
-          <a href="#technology" onClick={closeMenu}>Technology</a>
-          <a href="#questions" onClick={closeMenu}>Questions</a>
-          <a className="nav-cta" href="#demo" onClick={closeMenu}>
-            Book a demo <ArrowIcon />
-          </a>
-        </nav>
-      </header>
-
+      <SiteHeader />
       <main id="main">
         <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero__inner">
-            <video
-              aria-hidden="true"
-              className="hero__film"
-              muted
-              playsInline
-              poster="/images/elmo-field.webp"
-              preload={motionReduced || saveData ? "none" : "metadata"}
-            >
-              <source
-                src="/videos/elmo-field.mp4"
-                type='video/mp4; codecs="av01.0.08M.08"'
+          <div className={`hero__inner hero__inner--stage-${heroStage}`}>
+            <div className="hero__scene" aria-hidden="true">
+              <img
+                className="hero__scene-facade"
+                src="/images/elmo-blue-facade.webp"
+                alt=""
+                fetchPriority="high"
               />
-              <source src="/videos/elmo-field-h264.mp4" type="video/mp4" />
-            </video>
+              <img
+                className="hero__scene-shot hero__scene-shot--field"
+                src="/images/elmo-cleaning-sequence.webp"
+                alt=""
+                fetchPriority="low"
+              />
+              <img
+                className="hero__scene-robot hero__scene-robot--profile"
+                src="/images/elmo-render-detail.webp"
+                alt=""
+                fetchPriority="high"
+              />
+              <img
+                className="hero__scene-robot hero__scene-robot--angled"
+                src="/images/elmo-robot-3d.webp"
+                alt=""
+                fetchPriority="low"
+              />
+              <div className="hero__scene-glass" />
+            </div>
             <div className="hero__scrim" aria-hidden="true" />
             {!motionReduced && !saveData && <ParticleField motionReduced={motionReduced} />}
             <div className="hero__grid" aria-hidden="true" />
@@ -435,7 +370,7 @@ function App() {
             </div>
 
             <div className="hero__readout" aria-hidden="true">
-              <span className="hero__readout-label">ELMO / Field sequence</span>
+              <span className="hero__readout-label">ELMO / A facade story</span>
               <span className="hero__readout-stage">0{heroStage + 1}</span>
               <span className="hero__readout-rule" />
               <span className="hero__readout-caption">Autonomous facade care</span>
@@ -752,43 +687,7 @@ function App() {
           </div>
         </section>
       </main>
-
-      <footer className="site-footer">
-        <div className="page-shell site-footer__main">
-          <div className="site-footer__brand">
-            <a className="brand brand--footer" href="#top" aria-label="WCB Robotics home">
-              <img
-                src="/brand/wcb-logo.png"
-                alt="WCB Robotics"
-                className="brand__logo"
-                width="136"
-                height="56"
-              />
-            </a>
-            <p>Robots for what humans shouldn’t do.</p>
-          </div>
-          <div className="site-footer__links">
-            <span className="site-footer__label">Discover</span>
-            <a href="#elmo">Meet ELMO</a>
-            <a href="#technology">How it works</a>
-            <a href="#questions">Common questions</a>
-          </div>
-          <div className="site-footer__contact">
-            <span className="site-footer__label">Start a conversation</span>
-            <a className="footer-email" href={`mailto:${email}`}>
-              {email} <ArrowIcon diagonal />
-            </a>
-            <a className="footer-demo-link" href="#demo">
-              Book a building assessment <ArrowIcon />
-            </a>
-          </div>
-        </div>
-        <div className="page-shell site-footer__bottom">
-          <span>© {new Date().getFullYear()} WCB Robotics</span>
-          <span>Engineered for a safer way up.</span>
-          <a href="#top">Back to the top ↑</a>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
