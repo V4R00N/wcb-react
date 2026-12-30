@@ -27,6 +27,43 @@ const heroStories = [
   },
 ];
 
+const cinematicStories = [
+  {
+    eyebrow: "Engineering above everything",
+    title: "The future",
+    accent: "is climbing.",
+    description: "Autonomous facade cleaning. Reimagined.",
+  },
+  {
+    eyebrow: "Introducing ELMO",
+    title: "Meet",
+    accent: "ELMO.",
+    description:
+      "A purpose-built autonomous robot for the demanding work of high-rise glass.",
+  },
+  {
+    eyebrow: "Built to climb",
+    title: "Made for",
+    accent: "the facade.",
+    description:
+      "ELMO moves across glass while an operator guides the clean from the ground.",
+  },
+  {
+    eyebrow: "Performance, by design",
+    title: "More glass.",
+    accent: "One operator.",
+    description:
+      "A lighter deployment, designed to help cleaning teams make every shift count.",
+  },
+  {
+    eyebrow: "A new standard for facade care",
+    title: "The next generation",
+    accent: "starts here.",
+    description:
+      "See how autonomous facade cleaning can work for your building and your team.",
+  },
+];
+
 const groundStories = [
   {
     eyebrow: "A lighter way to deploy",
@@ -207,6 +244,7 @@ function App() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [heroStage, setHeroStage] = useState(0);
+  const [heroOption, setHeroOption] = useState("facade");
   const [groundStory, setGroundStory] = useState(0);
   const [activeFeature, setActiveFeature] = useState(0);
 
@@ -248,6 +286,7 @@ function App() {
   useEffect(() => {
     const hero = document.querySelector(".hero");
     if (!hero) return undefined;
+    const stories = heroOption === "cinematic" ? cinematicStories : heroStories;
 
     if (motionReduced) {
       hero.style.setProperty("--hero-progress", "0");
@@ -267,7 +306,7 @@ function App() {
         Math.min((window.scrollY - hero.offsetTop) / scrollable, 1),
       );
       hero.style.setProperty("--hero-progress", progress.toFixed(3));
-      setHeroStage(Math.min(heroStories.length - 1, Math.floor(progress * heroStories.length)));
+      setHeroStage(Math.min(stories.length - 1, Math.floor(progress * stories.length)));
     };
     const requestProgressUpdate = () => {
       if (frame === 0) frame = window.requestAnimationFrame(updateProgress);
@@ -280,7 +319,7 @@ function App() {
       window.removeEventListener("scroll", requestProgressUpdate);
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
-  }, [motionReduced, saveData]);
+  }, [heroOption, motionReduced, saveData]);
 
   useEffect(() => {
     const updateStoryAtViewportCenter = () => {
@@ -308,12 +347,18 @@ function App() {
 
   const activeGroundStory = groundStories[groundStory];
   const activeTechnicalFeature = technicalFeatures[activeFeature];
+  const activeHeroStories =
+    heroOption === "cinematic" ? cinematicStories : heroStories;
 
   return (
     <>
       <SiteHeader />
       <main id="main">
-        <section className="hero" id="top" aria-labelledby="hero-title">
+        <section
+          className={`hero${heroOption === "cinematic" ? " hero--launch-story" : ""}`}
+          id="top"
+          aria-labelledby="hero-title"
+        >
           <div className={`hero__inner hero__inner--stage-${heroStage}`}>
             <div className="hero__scene" aria-hidden="true">
               <img
@@ -326,7 +371,7 @@ function App() {
                 className="hero__scene-shot hero__scene-shot--field"
                 src="/images/elmo-cleaning-sequence.webp"
                 alt=""
-                fetchPriority="low"
+                loading="lazy"
               />
               <img
                 className="hero__scene-robot hero__scene-robot--profile"
@@ -338,7 +383,13 @@ function App() {
                 className="hero__scene-robot hero__scene-robot--angled"
                 src="/images/elmo-robot-3d.webp"
                 alt=""
-                fetchPriority="low"
+                loading="lazy"
+              />
+              <img
+                className="hero__scene-wide"
+                src="/images/elmo-field.webp"
+                alt=""
+                loading="lazy"
               />
               <div className="hero__scene-glass" />
             </div>
@@ -346,38 +397,97 @@ function App() {
             {!motionReduced && !saveData && <ParticleField motionReduced={motionReduced} />}
             <div className="hero__grid" aria-hidden="true" />
 
-            <div className="hero__copy page-shell" key={heroStage}>
+            <div className="hero__mode" role="group" aria-label="Choose hero experience">
+              <span className="hero__mode-label">Hero experience</span>
+              <button
+                aria-pressed={heroOption === "facade"}
+                className="hero__mode-option"
+                onClick={() => {
+                  setHeroOption("facade");
+                  setHeroStage(0);
+                }}
+                type="button"
+              >
+                Facade story
+              </button>
+              <button
+                aria-pressed={heroOption === "cinematic"}
+                className="hero__mode-option"
+                onClick={() => {
+                  setHeroOption("cinematic");
+                  setHeroStage(0);
+                }}
+                type="button"
+              >
+                Cinematic launch
+              </button>
+            </div>
+
+            <div
+              className={`hero__copy page-shell${heroOption === "cinematic" ? " hero__copy--launch" : ""}`}
+              key={`${heroOption}-${heroStage}`}
+            >
               <p className="eyebrow hero__eyebrow">
                 <span className="eyebrow__dot" />
-                {heroStories[heroStage].eyebrow}
+                {activeHeroStories[heroStage].eyebrow}
               </p>
               <h1 id="hero-title">
-                {heroStories[heroStage].title}
+                {activeHeroStories[heroStage].title}
                 <br />
-                <span>{heroStories[heroStage].accent}</span>
+                <span>{activeHeroStories[heroStage].accent}</span>
               </h1>
               <p className="hero__description">
-                {heroStories[heroStage].description}
+                {activeHeroStories[heroStage].description}
               </p>
               <div className="hero__actions">
                 <a className="button button--primary" href="#demo">
-                  Book a demo <ArrowIcon />
+                  {heroOption === "cinematic" && heroStage === cinematicStories.length - 1
+                    ? "Book a live demo"
+                    : "Book a demo"}{" "}
+                  <ArrowIcon />
                 </a>
-                <a className="text-link text-link--light" href="#elmo">
-                  Discover ELMO <ArrowIcon />
+                <a
+                  className="text-link text-link--light"
+                  href="#elmo"
+                >
+                  {heroStage === activeHeroStories.length - 1
+                    ? "Explore ELMO"
+                    : "Discover ELMO"}{" "}
+                  <ArrowIcon />
                 </a>
               </div>
             </div>
 
+            {heroOption === "cinematic" && heroStage === 3 && (
+              <dl className="hero__specs" aria-label="ELMO performance specifications">
+                <div>
+                  <dt>Robot weight</dt>
+                  <dd>16 <span>kg</span></dd>
+                </div>
+                <div>
+                  <dt>Cleaning capacity</dt>
+                  <dd>4,000 <span>sq. ft. / hour</span></dd>
+                </div>
+                <div>
+                  <dt>Operation</dt>
+                  <dd>One <span>operator</span></dd>
+                </div>
+              </dl>
+            )}
+
             <div className="hero__readout" aria-hidden="true">
-              <span className="hero__readout-label">ELMO / A facade story</span>
+              <span className="hero__readout-label">
+                {heroOption === "cinematic" ? "WCB / ELMO launch" : "ELMO / A facade story"}
+              </span>
               <span className="hero__readout-stage">0{heroStage + 1}</span>
               <span className="hero__readout-rule" />
-              <span className="hero__readout-caption">Autonomous facade care</span>
+              <span className="hero__readout-caption">
+                {heroOption === "cinematic" ? "Engineering above everything" : "Autonomous facade care"}
+              </span>
             </div>
 
-            <div className="hero__timeline" aria-label={`Story ${heroStage + 1} of ${heroStories.length}`}>
-              {heroStories.map((story, index) => (
+            <div className="hero__timeline" aria-label={`Story ${heroStage + 1} of ${activeHeroStories.length}`}>
+              {activeHeroStories.map((story, index) => (
                 <span
                   aria-current={heroStage === index ? "step" : undefined}
                   className={`hero__timeline-step${heroStage === index ? " is-active" : ""}`}
