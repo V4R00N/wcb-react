@@ -342,7 +342,7 @@ export function ElmoPage() {
         <div className="product-hero__backdrop" aria-hidden="true" />
         <div className="page-shell product-hero__layout">
           <div className="product-hero__copy">
-            <p className="eyebrow eyebrow--light"><span className="eyebrow__dot" />The ELMO system / 01</p>
+            <p className="eyebrow eyebrow--light"><span className="eyebrow__dot" />The ELMO system</p>
             <h1>
               A new way
               <br />
@@ -354,7 +354,7 @@ export function ElmoPage() {
             </p>
             <div className="product-hero__actions">
               <a className="button button--primary" href="/contact/#contact-form">
-                Book a demonstration <ArrowIcon />
+                Book a demo <ArrowIcon />
               </a>
               <a className="text-link text-link--light" href="#systems">
                 Explore the system <ArrowIcon />
